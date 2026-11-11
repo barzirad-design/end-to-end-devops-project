@@ -70,4 +70,4 @@ jobs:
           context: ./app
           file: ./app/Dockerfile
           push: false
-          tags: devops-microservice:test
+          tags: barzirad/devops-app:latest
