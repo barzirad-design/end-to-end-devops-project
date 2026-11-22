@@ -42,7 +42,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-         terraform_version: 1.9.5
+          terraform_version: 1.9.5
 
       - name: Terraform Init
         run: terraform -chdir=terraform init -backend=false
@@ -54,7 +54,7 @@ jobs:
         run: terraform -chdir=terraform validate
 
   docker-build:
-    name: Build & Verify Docker Image
+    name: Build & Push Docker Image
     needs: [lint-and-test, terraform-check]
     runs-on: ubuntu-latest
     steps:
@@ -64,10 +64,16 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build Container Image
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Container Image
         uses: docker/build-push-action@v5
         with:
           context: ./app
           file: ./app/Dockerfile
-          push: false
+          push: true
           tags: barzirad/devops-app:latest
